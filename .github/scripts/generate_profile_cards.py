@@ -371,6 +371,9 @@ def main():
         "3-stats.svg": stats_card(totals, stats_snapshot),
         "4-monthly-commit-activity.svg": monthly_card(labels, monthly, stats_snapshot),
     }
+    # Dedicated public filenames avoid stale upstream card images in GitHub Camo.
+    cards["3-authored-stats.svg"] = cards["3-stats.svg"]
+    cards["4-authored-monthly-activity.svg"] = cards["4-monthly-commit-activity.svg"]
     for name, svg in cards.items():
         root = ET.fromstring(svg)
         if root.attrib.get("viewBox") != "0 0 340 200":
