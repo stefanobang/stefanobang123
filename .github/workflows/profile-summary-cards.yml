@@ -1,11 +1,16 @@
 name: GitHub-Profile-Summary-Cards
 
 on:
-  create:
   push:
-  schedule: # execute every 24 hours
-    - cron: "* */24 * * *"
+    paths:
+      - '.github/workflows/profile-summary-cards.yml'
+  schedule:
+    - cron: '17 22 * * *' # Daily at 07:17 KST (UTC+9)
   workflow_dispatch:
+
+concurrency:
+  group: profile-summary-cards
+  cancel-in-progress: false
 
 jobs:
   build:
@@ -13,11 +18,14 @@ jobs:
     name: generate-github-cards
     permissions:
       contents: write
-      
+
     steps:
-      - uses: actions/checkout@v2
+      - uses: actions/checkout@v7.0.1
       - uses: vn7n24fzkq/github-profile-summary-cards@release
         env:
           GITHUB_TOKEN: ${{ secrets.SUMMARY_CARDS_TOKEN }}
         with:
           USERNAME: ${{ github.repository_owner }}
+          BRANCH_NAME: master
+          UTC_OFFSET: '9'
+          AUTO_PUSH: true
