@@ -33,6 +33,9 @@ jobs:
           USERNAME: ${{ github.repository_owner }}
           BRANCH_NAME: master
           UTC_OFFSET: '9'
+          THEME: nord_bright
+          ANIMATION: load
+          DURATION: '3'
           AUTO_PUSH: false
 
       - name: Generate aggregate profile cards
