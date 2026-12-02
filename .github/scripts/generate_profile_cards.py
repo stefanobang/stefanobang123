@@ -106,7 +106,7 @@ def card(title, body, footer):
             + txt(170, 187, footer, 10, MUTED, "middle") + '</svg>\n')
 
 
-def language_card(counts, repo_count):
+def language_card(counts, repo_count, private_visible):
     total = sum(counts.values())
     if not total:
         return card("Languages by Code", [txt(170, 110, "No language data available", 14, MUTED, "middle")],
@@ -127,19 +127,20 @@ def language_card(counts, repo_count):
                      f'pathLength="100" stroke-dasharray="{pct:.8f} {max(0,100-pct):.8f}" '
                      f'stroke-dashoffset="{-offset:.8f}" transform="rotate(-90 244 110)"/>'])
         offset += pct
-    return card("Languages by Code", body, f"Code bytes · {repo_count} accessible non-fork repos")
+    scope = "accessible" if private_visible else "public"
+    return card("Languages by Code", body, f"Code bytes · {repo_count} {scope} non-fork repos")
 
 
 def repository_card(public, private, forks):
     total = public + private
     body = []
-    for i, (label, value) in enumerate([("Total Repositories", total), ("Public", public), ("Private", private), ("Forks (included)", forks)]):
+    for i, (label, value) in enumerate([("Visible Repositories", total), ("Public", public), ("Private", private if private else "Not visible"), ("Forks (included)", forks)]):
         y = 64 + i * 25
         body.extend([txt(30, y, label), txt(310, y, value, 16, TITLE, "end", "600")])
     if total:
         width = 280 * public / total
         body.extend([rect(30, 157, 280, 9, BLUE, 2), rect(30, 157, width, 9, CYAN, 2)])
-    return card("Repository Overview", body, "Owned repositories visible to the update token")
+    return card("Repository Overview", body, "Token-visible owned repositories only")
 
 
 def monthly_card(labels, values):
@@ -193,7 +194,7 @@ def main():
     labels, monthly = monthly_commits(owner, token, datetime.now(KST))
     OUT.mkdir(parents=True, exist_ok=True)
     cards = {
-        "1-languages-by-code.svg": language_card(counts, len(code_repos)),
+        "1-languages-by-code.svg": language_card(counts, len(code_repos), private > 0),
         "2-repository-overview.svg": repository_card(public, private, forks),
         "4-monthly-commit-activity.svg": monthly_card(labels, monthly),
     }
