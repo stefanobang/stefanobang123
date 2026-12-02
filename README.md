@@ -4,7 +4,7 @@ Automatically generated GitHub statistics for [@stefanobang](https://github.com/
 
 [![](https://raw.githubusercontent.com/stefanobang/stefanobang123/master/profile-summary-card-output/nord_bright/0-profile-details.svg?v=load3-20261202)](https://github.com/vn7n24fzkq/github-profile-summary-cards)
 [![](https://raw.githubusercontent.com/stefanobang/stefanobang123/master/profile-summary-card-output/nord_bright/1-languages-by-code.svg?v=load3-20261202)](https://github.com/vn7n24fzkq/github-profile-summary-cards) [![](https://raw.githubusercontent.com/stefanobang/stefanobang123/master/profile-summary-card-output/nord_bright/2-repository-overview.svg?v=load3-20261202)](https://github.com/vn7n24fzkq/github-profile-summary-cards)
-[![](https://raw.githubusercontent.com/stefanobang/stefanobang123/master/profile-summary-card-output/nord_bright/3-stats.svg?v=authored-history-20261202)](https://github.com/vn7n24fzkq/github-profile-summary-cards) [![](https://raw.githubusercontent.com/stefanobang/stefanobang123/master/profile-summary-card-output/nord_bright/4-monthly-commit-activity.svg?v=authored-history-20261202)](https://github.com/vn7n24fzkq/github-profile-summary-cards)
+[![](https://raw.githubusercontent.com/stefanobang/stefanobang123/master/profile-summary-card-output/nord_bright/3-authored-stats.svg)](https://github.com/vn7n24fzkq/github-profile-summary-cards) [![](https://raw.githubusercontent.com/stefanobang/stefanobang123/master/profile-summary-card-output/nord_bright/4-authored-monthly-activity.svg)](https://github.com/vn7n24fzkq/github-profile-summary-cards)
 
 ## Automatic updates
 
