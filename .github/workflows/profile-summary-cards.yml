@@ -38,6 +38,7 @@ jobs:
       - name: Generate aggregate profile cards
         env:
           GH_DATA_TOKEN: ${{ secrets.SUMMARY_CARDS_TOKEN }}
+          REPO_COUNT_TOKEN: ${{ secrets.REPO_COUNT_TOKEN }}
           PROFILE_OWNER: ${{ github.repository_owner }}
         run: python3 .github/scripts/generate_profile_cards.py
 
