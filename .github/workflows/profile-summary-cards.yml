@@ -4,6 +4,7 @@ on:
   push:
     paths:
       - '.github/workflows/profile-summary-cards.yml'
+      - '.github/scripts/generate_profile_cards.py'
   schedule:
     - cron: '0 0 * * *' # Daily at 09:00 KST (UTC+9)
     - cron: '0 13 * * *' # Daily at 22:00 KST (UTC+9)
@@ -34,27 +35,11 @@ jobs:
           UTC_OFFSET: '9'
           AUTO_PUSH: false
 
-      - name: Keep Most Commit Language card title
-        shell: bash
-        run: |
-          python3 - <<'PY'
-          from pathlib import Path
-          import re
-          import xml.etree.ElementTree as ET
-
-          cards = list(Path('profile-summary-card-output').glob('*/2-most-commit-language.svg'))
-          if not cards:
-              raise SystemExit('No commit language cards generated')
-          for card in cards:
-              svg = card.read_text(encoding='utf-8')
-              updated, count = re.subn(r'(?<=>)Top Languages by Commit(?=</text>)', 'Most Commit Language', svg, count=1)
-              root = ET.fromstring(updated)
-              if not any(node.tag.rsplit('}', 1)[-1] == 'text' and node.text == 'Most Commit Language' for node in root.iter()):
-                  raise SystemExit(f'Unexpected card title: {card}')
-              if count:
-                  card.write_text(updated, encoding='utf-8')
-          print(f'Verified Most Commit Language title in {len(cards)} cards.')
-          PY
+      - name: Generate aggregate profile cards
+        env:
+          GH_DATA_TOKEN: ${{ secrets.SUMMARY_CARDS_TOKEN }}
+          PROFILE_OWNER: ${{ github.repository_owner }}
+        run: python3 .github/scripts/generate_profile_cards.py
 
       - name: Commit and push generated cards safely
         shell: bash
