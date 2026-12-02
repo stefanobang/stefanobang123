@@ -4,6 +4,7 @@ No repository names, file contents, commit messages, email addresses, or tokens
 are written to the generated cards or logs.
 """
 import json
+import hashlib
 import math
 import os
 from collections import Counter
@@ -74,21 +75,96 @@ def utc_iso(value):
     return value.astimezone(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z")
 
 
-def monthly_commits(owner, token, now):
+# Historical public author alias, stored as a digest so no email is printed.
+PUBLIC_ALIAS_HASHES = {"0690a10eaece43298cca4aae94020179dc29a0f26d7ab5365d11473ea7344552"}
+# Aggregate-only snapshot independently checked on 2026-12-02.
+PRIVATE_SNAPSHOT = {"commits": 104, "repos": 17, "issues": 1, "prs": 0,
+                    "months": {"2026-04": 9, "2026-11": 3, "2026-12": 2},
+                    "date": "2026-12-02"}
+
+
+def is_owner_commit(commit, owner, alias_hashes):
+    author = commit.get("author")
+    if author:
+        return author.get("login", "").casefold() == owner.casefold()
+    identity = commit.get("commit", {}).get("author") or {}
+    email = (identity.get("email") or "").strip().casefold()
+    return bool(email) and hashlib.sha256(email.encode()).hexdigest() in alias_hashes
+
+
+def scan_commits(repos, token, owner, alias_hashes, seen=None):
+    seen = set() if seen is None else seen
+    months = Counter()
+    contributing = 0
+    total = 0
+    for repo in repos:
+        path = "/repos/" + "/".join(quote(part, safe="") for part in repo["full_name"].split("/")) + "/commits"
+        try:
+            commits = pages(path, token, {"sha": repo["default_branch"]})
+        except RuntimeError as exc:
+            if str(exc) == "GitHub API request failed: HTTP 409":
+                continue
+            raise
+        matched = False
+        for commit in commits:
+            if not is_owner_commit(commit, owner, alias_hashes):
+                continue
+            matched = True
+            sha = commit["sha"]
+            if sha in seen:
+                continue
+            seen.add(sha)
+            stamp = datetime.fromisoformat(commit["commit"]["author"]["date"].replace("Z", "+00:00")).astimezone(KST)
+            months[stamp.strftime("%Y-%m")] += 1
+            total += 1
+        contributing += int(matched)
+    return {"commits": total, "repos": contributing, "months": months}, seen
+
+
+def authored_count(owner, token, kind, visibility):
+    q = f"author:{owner} is:{kind} is:{visibility}"
+    response = api("/search/issues?" + urlencode({"q":q, "per_page":1}), token)
+    if response.get("incomplete_results") or type(response.get("total_count")) is not int:
+        raise RuntimeError("Incomplete authored issue or PR count")
+    return response["total_count"]
+
+
+def activity_stats(owner, token, owned, now):
+    alias_hashes = set(PUBLIC_ALIAS_HASHES)
+    for email in os.environ.get("COMMIT_AUTHOR_EMAILS", "").replace(",", "\n").splitlines():
+        if email.strip():
+            alias_hashes.add(hashlib.sha256(email.strip().casefold().encode()).hexdigest())
+    public_repos = [r for r in owned.values() if not r["private"]]
+    public, seen = scan_commits(public_repos, token, owner, alias_hashes)
+    public["issues"] = authored_count(owner, token, "issue", "public")
+    public["prs"] = authored_count(owner, token, "pr", "public")
+    private_token = os.environ.get("PRIVATE_STATS_TOKEN", "")
+    if private_token:
+        if api("/user", private_token).get("login","").casefold() != owner.casefold():
+            raise RuntimeError("Private statistics token owner mismatch")
+        repos = pages("/user/repos", private_token, {"affiliation":"owner","visibility":"private"})
+        repos = [r for r in repos if r["private"] and r["owner"]["login"].casefold()==owner.casefold()]
+        if len(repos) < PRIVATE_SNAPSHOT["repos"]:
+            raise RuntimeError("Private statistics token does not cover all previously observed repositories")
+        private, _ = scan_commits(repos, private_token, owner, alias_hashes, seen)
+        private["issues"] = authored_count(owner, private_token, "issue", "private")
+        private["prs"] = authored_count(owner, private_token, "pr", "private")
+        snapshot = None
+    else:
+        private = PRIVATE_SNAPSHOT
+        snapshot = private["date"]
+    totals = {key: public[key] + private[key] for key in ("commits","repos","issues","prs")}
+    months = Counter(public["months"])
+    months.update(private["months"])
     starts = [month_start(now, i) for i in range(-11, 1)]
-    fields = []
-    for i, start in enumerate(starts):
-        end = min(now, month_start(start, 1) - timedelta(seconds=1))
-        fields.append(f'm{i}: contributionsCollection(from: "{utc_iso(start)}", to: "{utc_iso(end)}") {{ totalCommitContributions }}')
-    query = "query($login:String!) { user(login:$login) { " + " ".join(fields) + " } }"
-    response = api("/graphql", token, {"query": query, "variables": {"login": owner}})
-    if response.get("errors") or not response.get("data", {}).get("user"):
-        raise RuntimeError("GitHub monthly contribution query failed")
-    user = response["data"]["user"]
-    values = [user[f"m{i}"]["totalCommitContributions"] for i in range(12)]
-    if any(type(value) is not int or value < 0 for value in values):
-        raise RuntimeError("Invalid monthly commit count")
-    return [start.strftime("%y/%m") for start in starts], values
+    labels = [start.strftime("%y/%m") for start in starts]
+    values = [months[start.strftime("%Y-%m")] for start in starts]
+    print(f"Authored public: commits={public['commits']}, repos={public['repos']}, issues={public['issues']}, prs={public['prs']}")
+    print(f"Authored private aggregate: commits={private['commits']}, repos={private['repos']}, issues={private['issues']}, prs={private['prs']}, snapshot={snapshot or 'live'}")
+    print(f"Authored total: commits={totals['commits']}, repos={totals['repos']}, issues={totals['issues']}, prs={totals['prs']}")
+    if sum(values) > totals["commits"]:
+        raise RuntimeError("Monthly total exceeds lifetime authored commits")
+    return totals, labels, values, snapshot
 
 
 def elem(parent, name, attrs=None, text=None):
@@ -188,7 +264,25 @@ def repository_card(public, private, snapshot_date, public_forks):
     return svg_text(root)
 
 
-def monthly_card(labels, values):
+def stats_card(totals, snapshot):
+    root, frame, body = native_card("3-stats.svg", "Stats")
+    panel = body.find(tag("g"))
+    labels = [x for x in panel.findall(tag("text")) if x.get("x") == "21"]
+    values = [x for x in panel.findall(tag("text")) if x.get("x") == "130"]
+    if len(labels) != 5 or len(values) != 5:
+        raise RuntimeError("Upstream stats layout changed")
+    rows = [(1, "Total Commits:", totals["commits"]),
+            (2, "Total PRs:", totals["prs"]),
+            (3, "Total Issues:", totals["issues"]),
+            (4, "Commit Repos:", totals["repos"])]
+    for i, label, value in rows:
+        labels[i].text = label
+        values[i].text = str(value)
+    footer(frame, "Owned branches · private snapshot " + snapshot if snapshot else "Owned default branches · matched authors")
+    return svg_text(root)
+
+
+def monthly_card(labels, values, snapshot):
     root, frame, body = native_card("4-productive-time.svg", "Monthly Commit Activity")
     plot = body.find(tag("g"))
     if plot is None:
@@ -218,7 +312,7 @@ def monthly_card(labels, values):
             elem(group,"line",{"stroke":"currentColor","y2":6})
             elem(group,"text",{"fill":"currentColor","y":9,"dy":"0.71em"},label)
     elem(plot,"text",{"x":280,"y":130,"text-anchor":"end",
-                       "style":f"fill: {INK}; font-size: 10px;"}, "last 12 months · KST")
+                       "style":f"fill: {INK}; font-size: 10px;"}, "12 months · KST · private snapshot" if snapshot else "12 months · KST")
     return svg_text(root)
 
 
@@ -269,12 +363,13 @@ def main():
         if not isinstance(data, dict) or any(type(n) is not int or n < 0 for n in data.values()):
             raise RuntimeError("Invalid GitHub language byte response")
         counts.update({name: n for name, n in data.items() if name != "Jupyter Notebook" and n > 0})
-    labels, monthly = monthly_commits(owner, token, datetime.now(KST))
+    totals, labels, monthly, stats_snapshot = activity_stats(owner, token, owned, datetime.now(KST))
     OUT.mkdir(parents=True, exist_ok=True)
     cards = {
         "1-languages-by-code.svg": language_card(counts, len(code_repos)),
         "2-repository-overview.svg": repository_card(public, private_total, snapshot_date, public_forks),
-        "4-monthly-commit-activity.svg": monthly_card(labels, monthly),
+        "3-stats.svg": stats_card(totals, stats_snapshot),
+        "4-monthly-commit-activity.svg": monthly_card(labels, monthly, stats_snapshot),
     }
     for name, svg in cards.items():
         root = ET.fromstring(svg)
