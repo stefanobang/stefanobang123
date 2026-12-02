@@ -5,7 +5,8 @@ on:
     paths:
       - '.github/workflows/profile-summary-cards.yml'
   schedule:
-    - cron: '17 22 * * *' # Daily at 07:17 KST (UTC+9)
+    - cron: '0 0 * * *' # Daily at 09:00 KST (UTC+9)
+    - cron: '0 13 * * *' # Daily at 22:00 KST (UTC+9)
   workflow_dispatch:
 
 concurrency:
