@@ -8,7 +8,7 @@ Automatically generated GitHub statistics for [@stefanobang](https://github.com/
 
 ## Automatic updates
 
-- Scheduled daily at 07:17 KST (22:17 UTC on the previous day).
+- Scheduled twice daily at 09:00 and 22:00 KST (00:00 and 13:00 UTC).
 - Commit activity uses UTC+9 (Korea Standard Time).
 - Cards are generated on the `master` branch and displayed on the [main profile](https://github.com/stefanobang/stefanobang).
 - Manual refresh: [GitHub Actions](https://github.com/stefanobang/stefanobang123/actions/workflows/profile-summary-cards.yml).
