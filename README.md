@@ -8,7 +8,7 @@ Automatically generated GitHub statistics for [@stefanobang](https://github.com/
 
 ## Automatic updates
 
-- Scheduled twice daily at 09:00 and 22:00 KST (00:00 and 13:00 UTC).
+- Scheduled twice daily at 09:07 and 22:07 KST (00:07 and 13:07 UTC).
 - Theme: Nord Bright; native Load animation with a 3-second base duration.
 - Stats and Monthly Commit Activity: count matched authored commits in owned repositories' default-branch histories (including manual profile edits, excluding bot and other-author commits), deduplicated by SHA within each visibility scope. Monthly activity uses author timestamps in KST and the last 12 calendar months, including the current month. Commit Repos counts owned repositories with matched authored commits; it is not the GitHub contributions count.
 - Stars retain the upstream public non-fork calculation. PRs and issues count authored items, public plus private.
