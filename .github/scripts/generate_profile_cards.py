@@ -240,7 +240,18 @@ def language_card(counts, repo_count):
     return svg_text(root)
 
 
-def repository_card(public, private, snapshot_date, public_forks):
+def profile_card(public):
+    root = ET.parse(OUT / "0-profile-details.svg").getroot()
+    contributions = [t for t in root.iter(tag("text")) if (t.text or "").endswith(" Contributions on GitHub")]
+    repositories = [t for t in root.iter(tag("text")) if (t.text or "").endswith(" Public Repos")]
+    if len(contributions) != 1 or len(repositories) != 1:
+        raise RuntimeError("Upstream profile labels changed")
+    contributions[0].text = contributions[0].text.replace(" Contributions on GitHub", " GitHub Contributions")
+    repositories[0].text = f"{public} Public Repos"
+    return svg_text(root)
+
+
+def repository_card(public, private, snapshot_date, public_forks, updated_at):
     root, frame, body = native_card("3-stats.svg", "Repository Overview")
     panel = body.find(tag("g"))
     if panel is None:
@@ -260,7 +271,11 @@ def repository_card(public, private, snapshot_date, public_forks):
     for seq in (icons,labels,values):
         for child in seq[len(rows):]:
             panel.remove(child)
-    footer(frame, f"Private count snapshot: {snapshot_date}" if snapshot_date else "Owned repositories · aggregate counts")
+    if snapshot_date:
+        elem(frame, "text", {"x": 170, "y": 179, "text-anchor": "middle",
+                             "style": f"fill: {INK}; font-size: 9px;"},
+             f"Private snapshot: {snapshot_date}")
+    footer(frame, "Last updated: " + updated_at.strftime("%Y-%m-%d %H:%M KST"))
     return svg_text(root)
 
 
@@ -364,10 +379,12 @@ def main():
             raise RuntimeError("Invalid GitHub language byte response")
         counts.update({name: n for name, n in data.items() if name != "Jupyter Notebook" and n > 0})
     totals, labels, monthly, stats_snapshot = activity_stats(owner, token, owned, datetime.now(KST))
+    updated_at = datetime.now(KST)
     OUT.mkdir(parents=True, exist_ok=True)
     cards = {
+        "0-profile-details.svg": profile_card(public),
         "1-languages-by-code.svg": language_card(counts, len(code_repos)),
-        "2-repository-overview.svg": repository_card(public, private_total, snapshot_date, public_forks),
+        "2-repository-overview.svg": repository_card(public, private_total, snapshot_date, public_forks, updated_at),
         "3-stats.svg": stats_card(totals, stats_snapshot),
         "4-monthly-commit-activity.svg": monthly_card(labels, monthly, stats_snapshot),
     }
@@ -376,8 +393,12 @@ def main():
     cards["4-authored-monthly-activity.svg"] = cards["4-monthly-commit-activity.svg"]
     for name, svg in cards.items():
         root = ET.fromstring(svg)
-        if root.attrib.get("viewBox") != "0 0 340 200":
+        expected = "0 0 700 200" if name == "0-profile-details.svg" else "0 0 340 200"
+        if root.attrib.get("viewBox") != expected:
             raise RuntimeError("Invalid SVG card dimensions")
+        css = "".join(t.text or "" for t in root.iter(tag("style")))
+        if "animation:gpsc-fade 1.2s" not in css or "prefers-reduced-motion" not in css:
+            raise RuntimeError("Expected Nord Bright Load animation is missing")
         (OUT / name).write_text(svg, encoding="utf-8")
     print(f"Repository counts: public={public}, private={private_total}, snapshot={snapshot_date or 'live'}")
     print(f"Language coverage: repositories={len(code_repos)}, languages={len(counts)}, bytes={sum(counts.values())}")

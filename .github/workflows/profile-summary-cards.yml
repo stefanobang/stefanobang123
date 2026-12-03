@@ -5,6 +5,7 @@ on:
     paths:
       - '.github/workflows/profile-summary-cards.yml'
       - '.github/scripts/generate_profile_cards.py'
+      - '.github/scripts/sync_card_links.py'
   schedule:
     - cron: '7 0 * * *' # Daily at 09:07 KST (UTC+9)
     - cron: '7 13 * * *' # Daily at 22:07 KST (UTC+9)
@@ -68,4 +69,25 @@ jobs:
             sleep 3
           done
           echo 'Unable to push generated cards after three attempts.' >&2
+          exit 1
+
+      - name: Refresh repository README image URLs
+        shell: bash
+        run: |
+          set -euo pipefail
+          source_sha="$(git log -1 --format=%H -- profile-summary-card-output/nord_bright/2-repository-overview.svg)"
+          python3 .github/scripts/sync_card_links.py "$source_sha"
+          git add README.md
+          if git diff --cached --quiet; then
+            exit 0
+          fi
+          git commit -m 'Refresh immutable profile card image URLs'
+          for attempt in 1 2 3; do
+            git fetch origin master
+            git rebase origin/master
+            if git push origin HEAD:master; then
+              exit 0
+            fi
+            sleep 3
+          done
           exit 1
