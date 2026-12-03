@@ -6,8 +6,8 @@ on:
       - '.github/workflows/profile-summary-cards.yml'
       - '.github/scripts/generate_profile_cards.py'
   schedule:
-    - cron: '0 0 * * *' # Daily at 09:00 KST (UTC+9)
-    - cron: '0 13 * * *' # Daily at 22:00 KST (UTC+9)
+    - cron: '7 0 * * *' # Daily at 09:07 KST (UTC+9)
+    - cron: '7 13 * * *' # Daily at 22:07 KST (UTC+9)
   workflow_dispatch:
 
 concurrency:
