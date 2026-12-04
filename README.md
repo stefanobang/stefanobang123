@@ -8,7 +8,7 @@ Automatically generated GitHub statistics for [@stefanobang](https://github.com/
 
 ## Automatic updates
 
-- Scheduled twice daily at 09:07 and 22:07 KST (00:07 and 13:07 UTC).
+- Primary refreshes: 09:07 and 22:07 KST (00:07 and 13:07 UTC). Recovery checks: 10:37 and 23:37 KST (01:37 and 14:37 UTC). Scheduled runs generate only if the current KST update window lacks valid published cards; delayed or duplicate runs skip generation when fresh. Push and manual runs always regenerate. README link synchronization still runs on a fresh-card skip. GitHub schedule delivery is best-effort, including recovery checks.
 - Theme: Nord Bright; native Load animation with a 3-second base duration.
 - Profile Details counts all owned public repositories (including forks), matching Repository Overview. GitHub Contributions retains the upstream GitHub-attributed contribution total.
 - Repository Overview displays the actual generation time in KST; a private snapshot warning is shown separately only if fallback data is used.

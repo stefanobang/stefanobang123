@@ -6,9 +6,12 @@ on:
       - '.github/workflows/profile-summary-cards.yml'
       - '.github/scripts/generate_profile_cards.py'
       - '.github/scripts/sync_card_links.py'
+      - '.github/scripts/check_refresh_window.py'
   schedule:
     - cron: '7 0 * * *' # Daily at 09:07 KST (UTC+9)
     - cron: '7 13 * * *' # Daily at 22:07 KST (UTC+9)
+    - cron: '37 1 * * *' # Recovery at 10:37 KST
+    - cron: '37 14 * * *' # Recovery at 23:37 KST
   workflow_dispatch:
 
 concurrency:
@@ -19,6 +22,7 @@ jobs:
   build:
     runs-on: ubuntu-latest
     name: generate-github-cards
+    timeout-minutes: 15
     permissions:
       contents: write
 
@@ -27,7 +31,13 @@ jobs:
         with:
           ref: master
           fetch-depth: 0
+      - name: Test refresh guard
+        run: python3 .github/scripts/check_refresh_window.py --self-test
+      - name: Check whether the current update window needs cards
+        id: freshness
+        run: python3 .github/scripts/check_refresh_window.py
       - uses: vn7n24fzkq/github-profile-summary-cards@release
+        if: steps.freshness.outputs.generate == 'true'
         env:
           GITHUB_TOKEN: ${{ secrets.SUMMARY_CARDS_TOKEN }}
         with:
@@ -40,6 +50,7 @@ jobs:
           AUTO_PUSH: false
 
       - name: Generate aggregate profile cards
+        if: steps.freshness.outputs.generate == 'true'
         env:
           GH_DATA_TOKEN: ${{ secrets.SUMMARY_CARDS_TOKEN }}
           REPO_COUNT_TOKEN: ${{ secrets.REPO_COUNT_TOKEN }}
@@ -49,6 +60,7 @@ jobs:
         run: python3 .github/scripts/generate_profile_cards.py
 
       - name: Commit and push generated cards safely
+        if: steps.freshness.outputs.generate == 'true'
         shell: bash
         run: |
           set -euo pipefail
@@ -75,6 +87,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           source_sha="$(git log -1 --format=%H -- profile-summary-card-output/nord_bright/2-repository-overview.svg)"
           python3 .github/scripts/sync_card_links.py "$source_sha"
           git add README.md
