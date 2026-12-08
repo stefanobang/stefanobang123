@@ -2,9 +2,9 @@
 
 Automatically generated GitHub statistics for [@stefanobang](https://github.com/stefanobang), using [github-profile-summary-cards](https://github.com/vn7n24fzkq/github-profile-summary-cards).
 
-[![](https://raw.githubusercontent.com/stefanobang/stefanobang123/1f88153c4ebee5dabf7cb43427cb3b2c6c9142f1/profile-summary-card-output/nord_bright/0-profile-details.svg)](https://github.com/vn7n24fzkq/github-profile-summary-cards)
-[![](https://raw.githubusercontent.com/stefanobang/stefanobang123/1f88153c4ebee5dabf7cb43427cb3b2c6c9142f1/profile-summary-card-output/nord_bright/1-languages-by-code.svg)](https://github.com/vn7n24fzkq/github-profile-summary-cards) [![](https://raw.githubusercontent.com/stefanobang/stefanobang123/1f88153c4ebee5dabf7cb43427cb3b2c6c9142f1/profile-summary-card-output/nord_bright/2-repository-overview.svg)](https://github.com/vn7n24fzkq/github-profile-summary-cards)
-[![](https://raw.githubusercontent.com/stefanobang/stefanobang123/1f88153c4ebee5dabf7cb43427cb3b2c6c9142f1/profile-summary-card-output/nord_bright/3-authored-stats.svg)](https://github.com/vn7n24fzkq/github-profile-summary-cards) [![](https://raw.githubusercontent.com/stefanobang/stefanobang123/1f88153c4ebee5dabf7cb43427cb3b2c6c9142f1/profile-summary-card-output/nord_bright/4-authored-monthly-activity.svg)](https://github.com/vn7n24fzkq/github-profile-summary-cards)
+[![](https://raw.githubusercontent.com/stefanobang/stefanobang123/104bee379a52255b7344a111b0034fa79969d01e/profile-summary-card-output/nord_bright/0-profile-details.svg)](https://github.com/vn7n24fzkq/github-profile-summary-cards)
+[![](https://raw.githubusercontent.com/stefanobang/stefanobang123/104bee379a52255b7344a111b0034fa79969d01e/profile-summary-card-output/nord_bright/1-languages-by-code.svg)](https://github.com/vn7n24fzkq/github-profile-summary-cards) [![](https://raw.githubusercontent.com/stefanobang/stefanobang123/104bee379a52255b7344a111b0034fa79969d01e/profile-summary-card-output/nord_bright/2-repository-overview.svg)](https://github.com/vn7n24fzkq/github-profile-summary-cards)
+[![](https://raw.githubusercontent.com/stefanobang/stefanobang123/104bee379a52255b7344a111b0034fa79969d01e/profile-summary-card-output/nord_bright/3-authored-stats.svg)](https://github.com/vn7n24fzkq/github-profile-summary-cards) [![](https://raw.githubusercontent.com/stefanobang/stefanobang123/104bee379a52255b7344a111b0034fa79969d01e/profile-summary-card-output/nord_bright/4-authored-monthly-activity.svg)](https://github.com/vn7n24fzkq/github-profile-summary-cards)
 
 ## Automatic updates
 
